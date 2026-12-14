@@ -12,6 +12,9 @@
 !data/
 data/*
 !data/state.enc.json
+!data/api/
+data/api/*
+!data/api/*.json
 
 # Never publish these, even if force-added elsewhere:
 *.py
