@@ -108,7 +108,12 @@
   function bytesToB64url(b) { var s = ""; for (var i = 0; i < b.length; i++) s += String.fromCharCode(b[i]); return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }
   function hex(b) { var s = ""; for (var i = 0; i < b.length; i++) s += ("0" + b[i].toString(16)).slice(-2); return s; }
   function hashParams() {
-    var out = {}; (location.hash || "").replace(/^#/, "").split("&").forEach(function (p) { var i = p.indexOf("="); if (i > 0) out[p.slice(0, i)] = decodeURIComponent(p.slice(i + 1)); });
+    var out = {}; (location.hash || "").replace(/^#/, "").split("&").forEach(function (p) {
+      var i = p.indexOf("="); if (i <= 0) return;
+      var v = p.slice(i + 1);
+      try { v = decodeURIComponent(v); } catch (e) {}           // a stray % must not stop the app
+      out[p.slice(0, i)] = v;
+    });
     return out;
   }
   function loadKey() {
@@ -219,7 +224,7 @@
   // ------------------------------------------------------------------ error / demo rows (every screen)
   function paintStatus() {
     var err = $("err"), st = S.state, stale = st && (Date.now() - ts(st.updated) > STALE_MS);
-    if (S.keyBad && !st) { err.hidden = false; err.textContent = "Could not read the data. Open your private link again."; }
+    if (S.keyBad && !st) { err.hidden = false; err.textContent = "Could not read the data. Open your private link again."; showProblem("Could not read the desk data: this link's key does not match. Open your private link again.", true); return; }
     else if (S.failing || stale) {
       var n = Math.max(0, Math.round(((S.failing ? S.retryAt : S.lastOk + REFRESH_MS) - Date.now()) / 1000));
       err.hidden = false;
@@ -257,6 +262,22 @@
 
   // ------------------------------------------------------------------ render
   function render() {
+    try { renderScreen(); bootDone(); }
+    catch (e) { showProblem("The desk app hit an error: " + String(e && e.message || e).slice(0, 160) + ". Close the app fully and open it again.", true); }
+  }
+  function bootDone() {
+    var b = $("boot");
+    if (b && !(S.keyBad && !S.state) && !S.noKey) b.hidden = true;      // a no-key / wrong-key message stays
+    if (window.__deskTimer) { clearTimeout(window.__deskTimer); window.__deskTimer = null; }
+  }
+  // full, always visible message (no key / wrong key / app error). Never blank, never shows a secret.
+  function showProblem(text, bad) {
+    var b = $("boot");
+    if (!b) { b = h("div", { id: "boot" }); document.body.appendChild(b); }
+    b.hidden = false; b.className = bad ? "bad" : ""; b.textContent = text;
+    if (window.__deskTimer) { clearTimeout(window.__deskTimer); window.__deskTimer = null; }
+  }
+  function renderScreen() {
     var r = route(), view = $("view"), ov = $("overlay");
     paintStatus();
     var isOverlay = ["coin", "audit", "screen", "search"].indexOf(r.v) >= 0;
@@ -792,8 +813,8 @@
 
   // ------------------------------------------------------------------ boot
   var key = loadKey();
-  if (!key) { render(); $("err").hidden = false; $("err").textContent = "Open your private link"; return; }
-  if (!window.crypto || !crypto.subtle) { $("err").hidden = false; $("err").textContent = "This browser cannot decrypt the data"; return; }
+  if (!key) { S.noKey = true; render(); $("err").hidden = false; $("err").textContent = "Open your private link"; showProblem("No key on this device. Open your private link (the one from the QR code) to unlock the desk."); return; }
+  if (!window.crypto || !crypto.subtle) { $("err").hidden = false; $("err").textContent = "This browser cannot decrypt the data"; showProblem("This browser cannot decrypt the desk data.", true); return; }
   back.pushed = false;
   var _push = history.pushState.bind(history);
   history.pushState = function (a, b, c) { back.pushed = true; return _push(a, b, c); };

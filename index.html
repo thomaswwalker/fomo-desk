@@ -14,9 +14,40 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=10b">
+<style>
+  /* Must stay in the HTML: if a cached older style.css loads, hidden layers must still stay hidden. */
+  [hidden] { display: none !important; }
+  #boot { padding: 48px 20px; color: rgba(235,235,245,0.6); font: 17px/1.4 -apple-system, BlinkMacSystemFont, sans-serif; }
+  #boot.bad { color: #ff453a; }
+  #compat { display: none !important; }
+</style>
+<script>
+  // Runs before app.js. Shows a message instead of a blank screen if app.js fails, never loads, or never draws.
+  window.__deskErrors = [];
+  window.__deskShow = function (text, bad) {
+    var b = document.getElementById("boot");
+    if (!b) { b = document.createElement("div"); b.id = "boot"; (document.body || document.documentElement).appendChild(b); }
+    b.hidden = false; b.className = bad ? "bad" : ""; b.textContent = text;
+  };
+  window.addEventListener("error", function (e) {
+    var m = (e && e.message) ? String(e.message) : (e && e.target && e.target.src ? "app.js did not load" : "unknown error");
+    window.__deskErrors.push(m.slice(0, 160));
+    var v = document.getElementById("view");
+    if (!v || !v.firstChild) window.__deskShow("The desk app hit an error: " + m.slice(0, 160) + ". Close the app fully and open it again.", true);
+  }, true);
+  window.addEventListener("unhandledrejection", function (e) {
+    var m = e && e.reason ? String(e.reason.message || e.reason) : "unknown error";
+    window.__deskErrors.push(m.slice(0, 160));
+  });
+  window.__deskTimer = setTimeout(function () {
+    var v = document.getElementById("view");
+    if (!v || !v.firstChild) window.__deskShow("The desk app did not start. Close the app fully (swipe it away) and open it again.", true);
+  }, 8000);
+</script>
 </head>
 <body>
+<div id="boot">Loading…</div>
 <div id="app">
   <header id="nav" class="nav"></header>
   <div id="err" class="err" hidden></div>
@@ -28,6 +59,15 @@
 <div id="sheet" class="sheet" hidden></div>
 <div id="toast" class="toast" hidden></div>
 <nav id="tabs" class="tabs"></nav>
-<script src="app.js"><\/script>
+<!-- Compatibility with the step 8 app.js, in case an iPhone still runs that cached copy with this page. Never shown by this version. -->
+<div id="compat" hidden aria-hidden="true">
+  <p id="msg"></p>
+  <section id="state"><span id="balance"></span><span id="paper"></span><span id="today"></span><span id="mult"></span>
+    <div id="chart"></div><div id="ranges"></div><strong id="mode"></strong><strong id="cash"></strong><strong id="updated"></strong>
+    <ul id="bots"></ul><ul id="positions"></ul><ul id="activity"></ul></section>
+  <p id="foot"></p>
+</div>
+<noscript><p style="padding:48px 20px;color:#fff">This app needs JavaScript.</p></noscript>
+<script src="app.js?v=10b"></script>
 </body>
 </html>

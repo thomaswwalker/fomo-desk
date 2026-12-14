@@ -1,3 +1,7 @@
+[hidden] { display: none !important; }   /* Safari: an author display rule must never show a hidden layer */
+#boot { padding: 48px 20px; color: rgba(235,235,245,0.6); font-size: 17px; }
+#boot.bad { color: #ff453a; }
+#compat { display: none !important; }
 /* FOMO Desk · STEP 10 · black iOS. No neon, no glow, no double borders, no all-caps eyebrows, no gradients on cards. */
 :root {
   color-scheme: dark;
