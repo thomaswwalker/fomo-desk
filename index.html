@@ -4,10 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="FOMO Desk">
-<meta name="theme-color" content="#0b0f14">
+<meta name="theme-color" content="#000000">
 <meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
 <title>FOMO Desk</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png" type="image/png">
@@ -15,29 +17,17 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<main>
-  <h1>FOMO Desk</h1>
-  <p id="msg" class="msg">Loading…</p>
-  <section id="state" hidden>
-    <div class="hero">
-      <span id="balance" class="big"></span>
-      <span id="paper" class="pill paper" hidden>PAPER</span>
-      <div><span id="today" class="today"></span> <span id="mult" class="pill mult"></span></div>
-    </div>
-    <canvas id="chart" height="160"></canvas>
-    <div id="ranges" class="ranges"></div>
-    <div class="row"><span>Mode</span><strong id="mode"></strong></div>
-    <div class="row"><span>Free cash</span><strong id="cash"></strong></div>
-    <div class="row"><span>Updated</span><strong id="updated"></strong></div>
-    <h2>Bots</h2>
-    <ul id="bots"></ul>
-    <h2>Positions</h2>
-    <ul id="positions"></ul>
-    <h2>Activity</h2>
-    <ul id="activity"></ul>
-  </section>
-  <p class="foot" id="foot"></p>
-</main>
+<div id="app">
+  <header id="nav" class="nav"></header>
+  <div id="err" class="err" hidden></div>
+  <div id="demo" class="demo" hidden></div>
+  <main id="view" class="view"></main>
+</div>
+<div id="overlay" class="overlay" hidden></div>
+<div id="sheet-bg" class="sheet-bg" hidden></div>
+<div id="sheet" class="sheet" hidden></div>
+<div id="toast" class="toast" hidden></div>
+<nav id="tabs" class="tabs"></nav>
 <script src="app.js"><\/script>
 </body>
 </html>
