@@ -30,7 +30,7 @@
         if (raw.length === 32) {
           localStorage.setItem(STORE, bytesToB64url(raw));
           // drop the key from the address bar once stored
-          history.replaceState(null, "", location.pathname + location.search);
+          // key stays in the URL so an iPhone Home Screen icon keeps it (Home Screen apps have separate storage)
         }
       } catch (e) {}
     }
