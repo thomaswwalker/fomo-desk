@@ -1,0 +1,27 @@
+# Allow-list safeguard: ignore everything, then allow only the static app files.
+*
+!.gitignore
+!.nojekyll
+!index.html
+!app.js
+!style.css
+!manifest.webmanifest
+!icon-192.png
+!icon-512.png
+!apple-touch-icon.png
+!data/
+data/*
+!data/state.enc.json
+
+# Never publish these, even if force-added elsewhere:
+*.py
+*.log
+*.txt
+*.env
+.env*
+settings.json
+change_log.txt
+secrets/
+*key*
+*token*
+*.pem
