@@ -11,7 +11,7 @@
   var SCREEN_MS = 15000;            // plan B: the screen frame every [15]s
   var STALE_MS = 25 * 60000;        // no publish for 25 min = the desk is offline
   var RANGES = ["LIVE", "1H", "4H", "1D", "1W", "ALL"];
-  var STEP11 = "Coming with Telegram (step 11)", STEP11L = "coming with Telegram (step 11)";
+  var TG = "Do it in Telegram";
   var REDUCED = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var BOTC = { scanner: "#64d2ff", analyst: "#ffd60a", brain: "#bf5af2", executor: "#00d35a", risk: "#ff6b9a" };
   var cryptoKey = null, hmacKey = null, keyParam = null;
@@ -605,10 +605,10 @@
       var locked = b.name === "risk" && openPos > 0;
       c.appendChild(h("div", { cls: "fhead" }, statusDot(b), h("span", { cls: "bname", style: "color:" + b.color, text: b.label }),
         h("button", { cls: "switch" + (b.paused ? " off" : ""), disabled: true, role: "switch", "aria-checked": b.paused ? "false" : "true",
-                      "aria-label": "Pause " + b.label, title: locked ? "Locked while a position is open" : STEP11 })));
+                      "aria-label": "Pause " + b.label, title: locked ? "Locked while a position is open" : "Pause in Telegram: pause " + b.label })));
       c.appendChild(h("div", { cls: "sub", text: statusText(b) + " · today " + (b.count != null ? b.count : "—") + " · " + (b.title || "") +
                                               (b.last_beat ? " · beat " + when(b.last_beat) : "") }));
-      c.appendChild(h("div", { cls: "note", text: locked ? "Pause locked while a position is open" : "Pause: " + STEP11L }));
+      c.appendChild(h("div", { cls: "note", text: locked ? "Pause locked while a position is open" : "Read only here. In Telegram: pause " + b.label + " · resume " + b.label }));
       var d = S.decisions[b.name], ul = h("ul", { cls: "dec" });
       if (!d) { for (var k = 0; k < 3; k++) ul.appendChild(h("li", null, sk(16, "width:100%"))); }
       else if (!(d.rows || []).length) ul.appendChild(h("li", null, h("span", { cls: "muted", text: "No decisions yet" })));
@@ -723,7 +723,7 @@
     });
     sh.appendChild(h("div", { cls: "grab" })); sh.appendChild(h("h3", { text: "Sell " + sym(c) }));
     sh.appendChild(opts); sh.appendChild(confirm);
-    sh.appendChild(h("div", { cls: "note", style: "text-align:center;margin-top:8px", text: "Read only for now: selling from the app is " + STEP11L + ". Use Telegram or Grok Bot: \"sell " + sym(c) + " 100\"." }));
+    sh.appendChild(h("div", { cls: "note", style: "text-align:center;margin-top:8px", text: "Read only here. Sell in Telegram: \"sell " + sym(c) + " 100\" (it asks Yes first)." }));
     sh.appendChild(h("button", { cls: "btn grey", style: "width:100%;margin-top:10px", onclick: close }, "Cancel"));
     bg.hidden = false; sh.hidden = false;
   }
@@ -766,7 +766,7 @@
     function group(title, kids) { v.appendChild(h("div", { cls: "group-title", text: title })); v.appendChild(h("div", { cls: "list" }, kids)); }
     var seg = h("div", { cls: "seg" }, h("button", { cls: ac.mode === "PAPER" ? "on" : "", disabled: true, text: "PAPER" }), h("button", { cls: ac.mode === "LIVE" ? "on" : "", disabled: true, text: "LIVE" }));
     group("Mode", [
-      h("div", { cls: "row" }, h("div", { cls: "main" }, h("div", { cls: "t", text: "Trading mode" }), h("div", { cls: "s", text: "LIVE needs you to type LIVE · " + STEP11L })), seg),
+      h("div", { cls: "row" }, h("div", { cls: "main" }, h("div", { cls: "t", text: "Trading mode" }), h("div", { cls: "s", text: "Read only here. In Telegram: paper or live (LIVE needs you to type LIVE)" })), seg),
       h("div", { cls: "row" }, h("div", { cls: "main" }, h("div", { cls: "t", text: "Paper start cash" })), h("input", { cls: "field", type: "text", value: usd(ac.paper_start_cash), disabled: true, "aria-label": "Paper start cash" })),
       h("div", { cls: "row" }, h("div", { cls: "main" }, h("div", { cls: "t", text: "Free cash now" })), h("span", { cls: "valtext", text: usd(st.cash) }))]);
     var prof = fomoUrl(ac.profile_url), signup = fomoUrl(ac.signup_url || (st.links && st.links.signup));
@@ -774,32 +774,65 @@
       prof ? h("a", { cls: "row", href: prof, target: "_blank", rel: "noopener noreferrer" }, h("div", { cls: "main" }, h("div", { cls: "t", text: "Your FOMO profile" }), h("div", { cls: "s", text: "@" + ac.fomo_handle })), h("span", { cls: "ter", text: "›" }))
            : h("div", { cls: "row" }, h("div", { cls: "main" }, h("div", { cls: "t", text: "Your FOMO profile" }), h("div", { cls: "s", text: "No handle set" }))),
       h("button", { cls: "row", disabled: !signup, onclick: function () { invite(signup); } }, h("div", { cls: "main" }, h("div", { cls: "t", style: "color:var(--blue)", text: "Invite a friend" }), h("div", { cls: "s", text: "Share your invite link" })))]);
-    // settings, grouped per bot (slider + exact number), read only until STEP 11
+    // settings, grouped per bot (slider + exact number). Hosting B is read only: the controls make a draft and show the Telegram command
     var sets = S.settings, want = route().m;
     if (!sets) group("Settings", [h("div", { cls: "row" }, sk(16, "width:100%"))]);
     else (sets.groups || []).forEach(function (g) {
       var rows = (g.settings || []).map(settingRow);
-      v.appendChild(h("div", { cls: "group-title", id: "set-" + g.group, text: g.group.charAt(0).toUpperCase() + g.group.slice(1) + " · read only" }));
+      v.appendChild(h("div", { cls: "group-title", id: "set-" + g.group, text: g.group.charAt(0).toUpperCase() + g.group.slice(1) }));
       v.appendChild(h("div", { cls: "list" }, rows));
     });
     if (want && sets) setTimeout(function () { var e = $("set-" + want); if (e) e.scrollIntoView(); }, 30);
     var cp = h("div", { cls: "seg wide" }, ["off", "24h", "12h", "6h"].map(function (x) { return h("button", { cls: (ac.copy_picks || "off") === x ? "on" : "", disabled: true, text: x === "off" ? "Off" : "Every " + x }); }));
-    group("Copy picks", [h("div", { cls: "set" }, h("div", { cls: "top" }, h("span", { cls: "lab", text: "Copy picks" }), h("span", { cls: "rng", text: "time —" })), cp, h("div", { cls: "note", text: STEP11 })) ]);
+    group("Copy picks", [h("div", { cls: "set" }, h("div", { cls: "top" }, h("span", { cls: "lab", text: "Copy picks" }), h("span", { cls: "rng", text: "time —" })), cp, h("div", { cls: "note", text: "Not added yet (needs the chapter 3 prompt)." })) ]);
     var push = ac.push || {};
     group("Pushes", [
-      h("div", { cls: "row" }, h("div", { cls: "main" }, h("div", { cls: "t", text: "Telegram" }), h("div", { cls: "s", text: (push.connected ? "Connected" : "Not connected") + " · plan B: Telegram only (step 11)" })), h("i", { cls: "dot" + (push.connected ? " green" : "") })),
-      h("button", { cls: "row", disabled: true }, h("div", { cls: "main" }, h("div", { cls: "t", style: "color:var(--ter)", text: "Send test push" }), h("div", { cls: "s", text: STEP11 })))]);
+      h("div", { cls: "row" }, h("div", { cls: "main" }, h("div", { cls: "t", text: "Telegram" }), h("div", { cls: "s", text: (push.connected ? "Connected" : "Not connected") + " · plan B: Telegram only" })), h("i", { cls: "dot" + (push.connected ? " green" : "") })),
+      h("button", { cls: "row", disabled: true }, h("div", { cls: "main" }, h("div", { cls: "t", style: "color:var(--ter)", text: "Send test push" }), h("div", { cls: "s", text: "Read only here. Type test in Telegram" })))]);
     group("Watch", [h("div", { cls: "row" }, h("div", { cls: "main" }, h("div", { cls: "t", text: "Watch in Grok Bot" }), h("div", { cls: "s", text: "Open the Grok Bot app and look at your bot's computer" })))]);
-    v.appendChild(h("div", { cls: "note", style: "margin:18px 16px 0", text: "Read only. Changes go through Telegram or Grok Bot. Last update " + when(st.updated) + "." }));
+    v.appendChild(h("div", { cls: "note", style: "margin:18px 16px 0", text: "Nothing here changes the desk. Move a slider or type a number to get the Telegram command, send it, and tap Yes. Last update " + when(st.updated) + "." }));
   }
+  function fmtNum(x) { return String(Math.round(Number(x) * 1e6) / 1e6); }
+  function copyText(t, msg) {
+    var done = function () { toast(msg || "Copied"); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, function () { fallbackCopy(t); done(); });
+    else { fallbackCopy(t); done(); }
+  }
+  // One setting: slider + exact number make a DRAFT (nothing is sent). Under them: the Telegram command that would change it.
   function settingRow(s) {
     var r = h("div", { cls: "set" });
     var num = s.type === "int" || s.type === "float";
-    r.appendChild(h("div", { cls: "top" }, h("span", { cls: "lab", text: s.label || s.key }),
-      num ? h("span", { cls: "rng", text: s.min + "–" + s.max }) : null,
-      num ? h("input", { type: "number", value: String(s.value), min: s.min, max: s.max, step: s.step, disabled: true, "aria-label": s.label || s.key })
-          : h("span", { cls: "valtext", text: s.type === "bool" ? (s.value ? "On" : "Off") : (s.value === "" || s.value == null ? "—" : String(s.value)) })));
-    if (num) r.appendChild(h("input", { type: "range", value: String(s.value), min: s.min, max: s.max, step: s.step, disabled: true, "aria-label": (s.label || s.key) + " slider" }));
+    var name = s.key, where = s.where || "telegram";
+    var top = h("div", { cls: "top" }, h("span", { cls: "lab", text: s.label || s.key }), num ? h("span", { cls: "rng", text: s.min + "–" + s.max }) : null);
+    var field = null, slider = null, cmd = h("button", { cls: "cmd", type: "button" }), hint = h("div", { cls: "note" });
+    function cmdText(v) { return "set " + name + " to " + v; }
+    function refresh(v) {
+      var changed = num && Number(v) !== Number(s.value);
+      if (where === "telegram") {
+        cmd.textContent = cmdText(num ? fmtNum(v) : (s.type === "bool" ? (s.value ? "false" : "true") : s.type === "enum" ? (s.options || []).join("|") : s.type === "time" ? "HH:MM" : "<value>"));
+        cmd.disabled = !num ? true : false;
+        cmd.className = "cmd" + (changed ? " draft" : "");
+      }
+      hint.textContent = changed ? "Draft only, nothing changed. Tap the command to copy it, send it in Telegram, then tap Yes."
+        : (s.note || "") + (s.changed && s.default != null ? (s.note ? " " : "") + "Spec default: " + s.default + "." : "");
+    }
+    if (num) {
+      field = h("input", { type: "number", value: String(s.value), min: s.min, max: s.max, step: s.step, "aria-label": s.label || s.key });
+      slider = h("input", { type: "range", value: String(s.value), min: s.min, max: s.max, step: s.step, "aria-label": (s.label || s.key) + " slider" });
+      field.addEventListener("input", function () { if (field.value !== "") { slider.value = field.value; refresh(field.value); } });
+      slider.addEventListener("input", function () { field.value = slider.value; refresh(slider.value); });
+      top.appendChild(field);
+    } else {
+      top.appendChild(h("span", { cls: "valtext", text: s.type === "bool" ? (s.value ? "On" : "Off") : (s.value === "" || s.value == null ? "—" : String(s.value)) }));
+    }
+    r.appendChild(top);
+    if (slider) r.appendChild(slider);
+    if (where === "telegram") {
+      cmd.addEventListener("click", function () { if (num) copyText(cmd.textContent, "Command copied"); });
+      r.appendChild(cmd);
+    } else if (!s.note) r.appendChild(h("div", { cls: "cmd off", text: where === "chat" ? "Only in the Grok Bot chat, with you confirming" : "In Telegram: paper or live" }));
+    refresh(s.value);
+    r.appendChild(hint);
     return r;
   }
   function invite(url) {
